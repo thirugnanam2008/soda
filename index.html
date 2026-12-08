@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crimson Charge | Rule the Rush</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cinzel:wght@900&family=Manrope:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--crimson:#d3001f;--blood:#6e0011;--night:#170004;--white:#fff8f6;--gold:#e8c27a;--in:#d3001f;--mid:#6e0011;--out:#170004;--text:#fff8f6}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:Manrope,sans-serif;color:var(--text);background:var(--out);overflow-x:hidden}
+.layer{position:fixed;inset:0;pointer-events:none}
+#bg{z-index:0;background:radial-gradient(circle at 50% 50%,var(--in) 0%,var(--mid) 45%,var(--out) 100%);overflow:hidden}
+#rays{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax;border-radius:50%;background:repeating-conic-gradient(rgba(232,194,122,.13) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 60%);mask:radial-gradient(circle,#000 0,transparent 60%);animation:spin 70s linear infinite}
+#halo{position:absolute;left:50%;top:50%;width:62vmin;height:62vmin;margin:-31vmin;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 50px rgba(232,194,122,.6),inset 0 0 50px rgba(232,194,122,.35);opacity:.65}
+#word{position:absolute;left:50%;top:50%;font:clamp(6rem,24vw,24rem)/1 Anton,sans-serif;color:transparent;-webkit-text-stroke:1.5px var(--text);opacity:.17;white-space:nowrap;transform:translate(-50%,-50%)}
+#floor{position:absolute;left:50%;bottom:5vh;width:34vmin;height:5vmin;margin-left:-17vmin;border-radius:50%;background:radial-gradient(rgba(0,0,0,.6),transparent 70%);box-shadow:0 10px 60px 6px rgba(232,194,122,.2)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#gl{z-index:1;width:100%;height:100%;opacity:0}
+#grain{z-index:3;opacity:.07;box-shadow:inset 0 0 200px 40px #000}
+#vignette{z-index:2;background:radial-gradient(circle,transparent 55%,rgba(0,0,0,.4))}
+#wipe{z-index:2;opacity:0;clip-path:circle(0 at 50% 50%)}
+header{position:fixed;top:0;width:100%;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:1.4rem 4%}
+.logo{display:flex;gap:.6rem;align-items:center;font:900 1.05rem Cinzel,serif;letter-spacing:.06em}
+nav{display:flex;gap:.3rem;padding:.4rem;border-radius:99px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(18px)}
+nav a{color:var(--text);text-decoration:none;font-size:.85rem;padding:.5rem 1.1rem;border-radius:99px;transition:.3s}
+nav a:hover{background:var(--gold);color:var(--night)}
+button,.btn{font:700 .9rem Manrope,sans-serif;cursor:pointer;border:1px solid var(--gold);border-radius:99px;padding:.85rem 1.7rem;background:var(--night);color:var(--white);text-decoration:none;display:inline-block}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+main{position:relative;z-index:4}
+section{min-height:100vh;padding:7rem 5% 3rem;position:relative}
+#home{display:flex;justify-content:space-between;align-items:center;gap:2rem}
+h1,h2{font-family:Cinzel,serif;font-weight:900;line-height:1.02;text-shadow:0 8px 30px rgba(0,0,0,.25)}
+h1{font-size:clamp(3rem,7vw,7.5rem)}
+h2{font-size:clamp(2.2rem,4.5vw,4.5rem)}
+.lead{margin:1.4rem 0 2rem;max-width:23rem;line-height:1.7;opacity:.88}
+.cards{display:flex;gap:.8rem;padding-top:4.5rem}
+.card{width:135px;border-radius:28px;padding:0 .7rem 1rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:var(--text);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;gap:.7rem;font-size:.75rem}
+.card img{height:160px;margin-top:-4.5rem;transition:transform .5s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.card:hover img{transform:translateY(-30px) rotate(-12deg) scale(1.15)}
+.card.active{border-color:var(--gold);box-shadow:0 0 24px rgba(232,194,122,.35)}
+#energy{display:flex;flex-direction:column;justify-content:center}
+.callouts{margin-top:2rem;width:min(330px,100%);display:grid;gap:1rem}
+.callout{padding:1rem 1.2rem;border-left:3px solid var(--gold);background:rgba(0,0,0,.22);border-radius:0 16px 16px 0;backdrop-filter:blur(8px);font-size:.85rem}
+.callout b{display:block;font:900 1rem Cinzel,serif;margin-bottom:.3rem}
+.sample{font-size:.75rem;opacity:.75;margin-top:1rem}
+#lines{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;opacity:0}
+#lines path{fill:none;stroke:var(--gold);stroke-width:1.5}
+#flavours{text-align:center;display:flex;flex-direction:column;justify-content:center}
+.show{display:flex;justify-content:center;flex-wrap:wrap;gap:2rem;margin-top:2rem}
+.show figure{width:min(300px,80vw);padding:1.5rem;border-radius:32px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.16);transition:transform .4s}
+.show figure:hover{transform:translateY(-12px)}
+.show img{height:min(48vh,420px);max-width:100%;object-fit:contain}
+.show figcaption{font:900 1.1rem Cinzel,serif}
+#story{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+footer{position:absolute;bottom:1.5rem;font-size:.8rem;opacity:.75}
+#loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center}
+.curtain{position:absolute;top:0;bottom:0;width:50.5%}
+.curtain.l{left:0;background:var(--blood)}.curtain.r{right:0;background:var(--white)}
+#ring{position:relative;width:130px;height:130px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold) calc(var(--p,0)*1%),#3a0b12 0)}
+#ring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--night)}
+#ring span{position:relative;color:var(--gold);font:900 1.4rem Cinzel,serif}
+#shock{position:fixed;left:50%;top:50%;width:100px;height:100px;margin:-50px;border:3px solid var(--gold);border-radius:50%;opacity:0;z-index:2;pointer-events:none}
+#dot,#trail{position:fixed;left:0;top:0;border-radius:50%;pointer-events:none;z-index:40;display:none}
+#dot{width:7px;height:7px;margin:-3.5px;background:var(--gold)}
+#trail{width:34px;height:34px;margin:-17px;border:1px solid var(--gold);transition:width .25s,height .25s,margin .25s}
+#trail.big{width:60px;height:60px;margin:-30px}
+@media (pointer:fine){#dot,#trail{display:block}}
+#fallback{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;width:190px;height:440px;border-radius:36px/20px;background:linear-gradient(115deg,#d3001f 50%,#e8c27a 50% 52%,#fff8f6 52%);box-shadow:inset 25px 0 40px rgba(0,0,0,.4),0 30px 60px rgba(0,0,0,.5);opacity:.75}
+.no3d #fallback{display:block}.no3d #loader,.no3d .card img,.no3d .show img{display:none}.no3d .card{padding-top:1rem}
+@media (max-width:900px){
+ nav,#dot,#trail{display:none}
+ #home{flex-direction:column;justify-content:space-between;text-align:center;padding-top:6rem;min-height:100svh}
+ h1{font-size:clamp(2.4rem,12vw,4rem)}
+ .lead{margin:.6rem auto 1rem;font-size:.85rem}
+ .cards{max-width:100%;overflow-x:auto;scroll-snap-type:x mandatory;padding-top:3rem}
+ .card{flex:0 0 110px;scroll-snap-align:center}.card img{height:100px;margin-top:-3rem}
+ #energy{justify-content:flex-end}
+ #lines{display:none}
+ #fallback{width:90px;height:210px;top:60%}
+}
+@media (prefers-reduced-motion:reduce){#rays{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="bg" class="layer"><div id="rays"></div><div id="halo"></div><div id="word">UNLEASH</div><div id="floor"></div></div>
+<canvas id="gl" class="layer" aria-label="3D can of Crimson Charge"></canvas>
+<div id="fallback"></div>
+<div id="vignette" class="layer"></div>
+<div id="wipe" class="layer"></div>
+<div id="shock"></div>
+<svg id="grain" class="layer" width="100%" height="100%"><filter id="n"><feTurbulence baseFrequency=".8" numOctaves="2"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+<svg id="lines"><path/><path/><path/><path/></svg>
+
+<header>
+ <div class="logo"><svg width="34" height="34" viewBox="0 0 40 40" fill="#e8c27a"><path d="M5 14l8 6 7-13 7 13 8-6-4 18H9z"/><path d="M22 17l-7 10h4l-2 8 9-12h-5z" fill="#6e0011"/></svg>CRIMSON CHARGE</div>
+ <nav><a href="#home">Home</a><a href="#flavours">Flavours</a><a href="#energy">Energy</a><a href="#story">Story</a></nav>
+ <a class="btn" href="#story">Order Now</a>
+</header>
+
+<main>
+ <section id="home">
+  <div>
+   <h1>RULE<br>THE<br>RUSH</h1>
+   <p class="lead">A bold energy drink with a royal streak. Ice cold, deep red and made to be noticed.</p>
+   <a class="btn" id="magnet" href="#flavours">Taste the Charge</a>
+  </div>
+  <div class="cards">
+   <button class="card active" data-f="0"><img alt="">Original Crimson</button>
+   <button class="card" data-f="1"><img alt="">White Frost</button>
+   <button class="card" data-f="2"><img alt="">Dark Ruby</button>
+  </div>
+ </section>
+ <section id="energy">
+  <h2>What's<br>Inside</h2>
+  <div class="callouts">
+   <div class="callout"><b>Caffeine</b>80 mg per can</div>
+   <div class="callout"><b>Taurine</b>1000 mg per can</div>
+   <div class="callout"><b>B Vitamins</b>B3, B6 and B12</div>
+   <div class="callout"><b>Cherry Flavour</b>Sharp, dark and chilled</div>
+  </div>
+  <p class="sample">Sample content for a fictional product.</p>
+ </section>
+ <section id="flavours">
+  <h2>Choose Your Crown</h2>
+  <div class="show">
+   <figure><img alt="Original Crimson can"><figcaption>Original Crimson</figcaption></figure>
+   <figure><img alt="White Frost can"><figcaption>White Frost</figcaption></figure>
+   <figure><img alt="Dark Ruby can"><figcaption>Dark Ruby</figcaption></figure>
+  </div>
+ </section>
+ <section id="story">
+  <h2>Claim The<br>Crown</h2>
+  <p class="lead">Three flavours, one royal charge. Pick yours and take the throne.</p>
+  <a class="btn" href="#home">Back to the Top</a>
+  <footer>Concept design. Fictional brand.</footer>
+ </section>
+</main>
+
+<div id="loader"><div class="curtain l"></div><div class="curtain r"></div><div id="ring"><span>0</span></div></div>
+<div id="dot"></div><div id="trail"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<script>
+// Shows a static page if the libraries never load
+window.failTimer = setTimeout(() => document.body.classList.add('no3d'), 10000);
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small = innerWidth < 900;
+const rand = (a, b) => a + Math.random() * (b - a);
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+
+const FLAVOURS = [
+  {name:'ORIGINAL CRIMSON', a:'#d3001f', b:'#fff8f6', ink:'#fff8f6', bg:['#d3001f','#6e0011','#170004'], text:'#fff8f6', kinds:['cherry','ice']},
+  {name:'WHITE FROST', a:'#fff8f6', b:'#c9d6df', ink:'#a80019', bg:['#ffffff','#f3e7e6','#d9c3c4'], text:'#7a0014', kinds:['ice','spark']},
+  {name:'DARK RUBY', a:'#2a0309', b:'#7b0a1c', ink:'#e8c27a', bg:['#55061a','#24020b','#080002'], text:'#f5ddb0', kinds:['berry','shard']}
+];
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({canvas:$('#gl'), alpha:true, antialias:true});
+} catch (e) {
+  document.body.classList.add('no3d');
+  throw e;
+}
+await Promise.race([
+  Promise.all([document.fonts.load('900 100px Cinzel'), document.fonts.load('700 40px Manrope')]),
+  new Promise(r => setTimeout(r, 3000))
+]).catch(() => {});
+
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+const env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+scene.environment = env;
+const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
+camera.position.z = 20;
+
+function lights(target) {
+  const key = new THREE.DirectionalLight(0xfff0e0, 2); key.position.set(4, 5, 8);
+  const rim = new THREE.DirectionalLight(0xff0022, 5); rim.position.set(-6, 2, -4);
+  const fill = new THREE.DirectionalLight(0xe8c27a, 1); fill.position.set(5, -3, 3);
+  target.add(key, rim, fill);
+}
+lights(scene);
+
+/* ---------- Label textures ---------- */
+function label(f) {
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 1024;
+  const g = c.getContext('2d');
+  g.fillStyle = f.a; g.fillRect(0, 0, 2048, 1024);
+  // Pattern repeats twice so a face is always visible
+  for (const o of [0, 1024]) {
+    g.fillStyle = f.b;
+    g.beginPath(); g.moveTo(o + 660, 0); g.lineTo(o + 900, 0); g.lineTo(o + 560, 1024); g.lineTo(o + 320, 1024); g.fill();
+    g.strokeStyle = '#e8c27a'; g.lineWidth = 16;
+    g.beginPath(); g.moveTo(o + 660, 0); g.lineTo(o + 320, 1024); g.stroke();
+    g.save(); g.translate(o + 200, 512); g.rotate(-Math.PI / 2);
+    g.fillStyle = f.ink; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '900 104px Cinzel, serif';
+    g.fillText('CRIMSON', 0, -62, 880); g.fillText('CHARGE', 0, 62, 880);
+    g.restore();
+    // Crown and lightning emblem
+    g.save(); g.translate(o + 560, 330); g.scale(6, 6);
+    g.fillStyle = '#e8c27a'; g.fill(new Path2D('M-22 -10L-11 0L0 -20L11 0L22 -10L16 18H-16Z'));
+    g.fillStyle = '#6e0011'; g.fill(new Path2D('M3 -7L-8 9H-1L-4 24L10 4H2Z'));
+    g.restore();
+    g.fillStyle = f === FLAVOURS[0] ? '#6e0011' : f.ink;
+    g.textAlign = 'center'; g.font = '700 32px Manrope, sans-serif';
+    g.fillText(f.name, o + 560, 860, 400);
+    g.fillText('ENERGY DRINK · 250 ml', o + 560, 910, 420);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+const labels = FLAVOURS.map(label);
+
+/* ---------- Can ---------- */
+const metal = new THREE.MeshPhysicalMaterial({color:0xdfe3e6, metalness:1, roughness:.22, side:THREE.DoubleSide});
+const wrap = new THREE.MeshPhysicalMaterial({map:labels[0], metalness:.35, roughness:.3, clearcoat:1, clearcoatRoughness:.08});
+const can = new THREE.Group();
+const lathe = pts => new THREE.Mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), 96), metal);
+can.add(lathe([[0,-2.72],[.5,-2.76],[.88,-2.98],[1,-3],[1.08,-2.9],[1.2,-2.55]]));
+can.add(lathe([[1.2,2.35],[1.14,2.55],[.98,2.85],[.96,2.96],[1.01,3.02],[.95,3.06],[.9,2.94],[0,2.94]]));
+const body = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 4.9, 96, 1, true), wrap);
+body.position.y = -.1; body.rotation.y = -2; can.add(body);
+const tab = new THREE.Mesh(new THREE.TorusGeometry(.24, .065, 12, 32), metal);
+tab.rotation.x = Math.PI / 2; tab.scale.y = 1.4; tab.position.set(0, 3, .2); can.add(tab);
+
+const dropCount = small ? 200 : 400;
+const drops = new THREE.InstancedMesh(
+  new THREE.SphereGeometry(1, 8, 6),
+  new THREE.MeshPhysicalMaterial({color:0xffffff, roughness:.02, transparent:true, opacity:.4, clearcoat:1}),
+  dropCount);
+const dummy = new THREE.Object3D();
+for (let i = 0; i < dropCount; i++) {
+  const a = rand(0, Math.PI * 2), s = rand(.008, .035);
+  dummy.position.set(Math.sin(a) * 1.205, rand(-2.45, 2.2), Math.cos(a) * 1.205);
+  dummy.rotation.y = a;
+  dummy.scale.set(s, s * rand(1, 1.7), s * .55);
+  dummy.updateMatrix(); drops.setMatrixAt(i, dummy.matrix);
+}
+can.add(drops);
+
+// Snapshots of the real 3D can for the cards and showcase
+function snapshots() {
+  const s = new THREE.Scene(); s.environment = env; lights(s);
+  const copy = can.clone(); s.add(copy);
+  const cam = new THREE.PerspectiveCamera(30, .5, .1, 100); cam.position.z = 13;
+  renderer.setPixelRatio(1); renderer.setSize(360, 720, false);
+  labels.forEach((map, i) => {
+    wrap.map = map;
+    renderer.render(s, cam);
+    const url = renderer.domElement.toDataURL();
+    $$('.card img')[i].src = url; $$('.show img')[i].src = url;
+  });
+  wrap.map = labels[0];
+}
+snapshots();
+
+const holder = new THREE.Group();   // position and size
+const tilt = new THREE.Group();     // 25 degree lean and cursor tilt
+tilt.add(can); holder.add(tilt); scene.add(holder);
+
+/* ---------- Liquid ribbons ---------- */
+const ribbons = [0xd3001f, 0xfff8f6].map((color, n) => {
+  const pts = [];
+  for (let i = 0; i <= 80; i++) {
+    const t = i / 80, a = t * Math.PI * 3 + n * Math.PI;
+    const r = 2.1 + Math.sin(t * 9) * .25;
+    pts.push(V(Math.cos(a) * r, (t - .5) * 5.4, Math.sin(a) * r));
+  }
+  const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 240, .09, 12);
+  // Taper both ends
+  const p = geo.attributes.position, uv = geo.attributes.uv, curve = geo.parameters.path, v = V();
+  for (let i = 0; i < p.count; i++) {
+    const u = uv.getX(i), c = curve.getPointAt(u);
+    v.fromBufferAttribute(p, i).sub(c).multiplyScalar(Math.sin(u * Math.PI) * 1.3).add(c);
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({color, roughness:.08, clearcoat:1, transparent:true, opacity:.88}));
+  holder.add(m);
+  return m;
+});
+
+/* ---------- Floating objects ---------- */
+const geos = {
+  fruit:new THREE.SphereGeometry(.34, 32, 24),
+  stem:new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(0,.28,0), V(.03,.7,0), V(.32,.85,0)), 20, .025, 8),
+  ice:new RoundedBoxGeometry(.7, .7, .7, 4, .12),
+  spark:new THREE.OctahedronGeometry(.4),
+  shard:new THREE.TetrahedronGeometry(.45)
+};
+const mats = {
+  cherry:new THREE.MeshPhysicalMaterial({color:0x9c0016, roughness:.12, clearcoat:1}),
+  berry:new THREE.MeshPhysicalMaterial({color:0x2b0620, roughness:.2, clearcoat:1}),
+  stem:new THREE.MeshStandardMaterial({color:0x4c6b22, roughness:.6}),
+  ice:new THREE.MeshPhysicalMaterial({color:0xd9f3ff, roughness:.05, metalness:.1, transparent:true, opacity:.45, clearcoat:1}),
+  spark:new THREE.MeshStandardMaterial({color:0xffffff, emissive:0x88aabb, roughness:.2, metalness:.5}),
+  shard:new THREE.MeshStandardMaterial({color:0xe8c27a, roughness:.2, metalness:1})
+};
+function make(kind) {
+  const g = new THREE.Group();
+  if (kind === 'cherry' || kind === 'berry') {
+    g.add(new THREE.Mesh(geos.fruit, mats[kind]), new THREE.Mesh(geos.stem, mats.stem));
+  } else {
+    const m = new THREE.Mesh(geos[kind], mats[kind]);
+    if (kind === 'spark') m.scale.set(.5, 1.2, .2);
+    if (kind === 'shard') m.scale.set(.5, 1.1, .35);
+    g.add(m);
+  }
+  return g;
+}
+// top %, left %, size px, front layer
+const SPOTS = [[25,30,220,1],[60,42,100,1],[30,62,250,1],[15,48,140,1],[75,20,120,1],[45,75,180,1],[15,40,80,0],[50,55,70,0],[80,35,75,0]];
+const DUR = [5,7,6,8,5.5,6.5,9,11,10];
+const items = SPOTS.map(([top, left, size, front], i) => {
+  const g = new THREE.Group();
+  g.add(make(FLAVOURS[0].kinds[i % 2]));
+  g.rotation.set(rand(-.5,.5), rand(-.5,.5), rand(0,6));
+  scene.add(g);
+  return {g, top, left, size, front, i, rx:0, ry:0, bx:0, by:0, angle:g.rotation.z};
+});
+
+/* ---------- Far leaves ---------- */
+const leafShape = new THREE.Shape();
+leafShape.moveTo(0, -.5);
+leafShape.quadraticCurveTo(.45, 0, 0, .55);
+leafShape.quadraticCurveTo(-.45, 0, 0, -.5);
+const leafGeo = new THREE.ShapeGeometry(leafShape, 16);
+const leafMat = new THREE.MeshStandardMaterial({color:0x3f6b2a, side:THREE.DoubleSide, roughness:.5, transparent:true, opacity:.65});
+const leaves = [[10,15,60],[40,88,140],[70,75,80],[85,20,120]].map(([top, left, size]) => {
+  const m = new THREE.Mesh(leafGeo, leafMat);
+  m.rotation.set(rand(-.6,.6), rand(-.6,.6), rand(0,6));
+  scene.add(m);
+  return {m, top, left, size, r:m.rotation.z};
+});
+
+/* ---------- Particles ---------- */
+function sprite(draw) {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  draw(c.getContext('2d'));
+  return new THREE.CanvasTexture(c);
+}
+const bubbleTex = sprite(g => {
+  g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(32, 32, 28, 0, 7); g.stroke();
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(23, 22, 6, 0, 7); g.fill();
+});
+const emberTex = sprite(g => {
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, '#fff3d0'); r.addColorStop(.3, '#e8c27a'); r.addColorStop(1, 'transparent');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+});
+const embers = Array.from({length:small ? 25 : 50}, () => {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:emberTex, transparent:true, depthWrite:false}));
+  s.position.set(rand(-12,12), rand(-6,6), rand(-6,1));
+  s.scale.setScalar(rand(.05,.18));
+  s.userData.v = rand(.1,.35);
+  scene.add(s);
+  return s;
+});
+const bubbles = [];
+let H = 1, W = 1, unit = 1;
+function addBubble() {
+  if (document.hidden || bubbles.length > (small ? 12 : 25)) return;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:bubbleTex, transparent:true, depthWrite:false, opacity:0}));
+  const size = rand(10,30) * unit;
+  s.scale.setScalar(size);
+  bubbles.push({s, x:rand(-W/2, W/2), age:0, life:rand(4,10), op:rand(.2,.6)});
+  scene.add(s);
+}
+setInterval(addBubble, small ? 800 : 400);
+
+/* ---------- Lightning ---------- */
+const arcMat = new THREE.LineBasicMaterial({color:0xfff0c0, transparent:true, opacity:0});
+const arcs = [0,1].map(() => {
+  const l = new THREE.Line(new THREE.BufferGeometry(), arcMat);
+  holder.add(l);
+  return l;
+});
+function strike() {
+  if (reduce || busy || document.hidden) return;
+  arcs.forEach((l, n) => {
+    const side = n ? 1 : -1, y = rand(-1,2);
+    l.geometry.dispose();
+    l.geometry = new THREE.BufferGeometry().setFromPoints(
+      Array.from({length:10}, (_, i) => V(side * (1.35 + i * .13 + rand(-.1,.1)), y + i * .12 + rand(-.25,.25), .6)));
+  });
+  gsap.fromTo(arcMat, {opacity:.85}, {opacity:0, duration:.45, ease:'power2.out'});
+}
+setInterval(strike, 3500);
+
+/* ---------- Size and input ---------- */
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  H = 2 * 20 * Math.tan(THREE.MathUtils.degToRad(15));
+  W = H * w / h;
+  unit = H / h;
+}
+addEventListener('resize', resize);
+resize();
+
+const mouse = {x:0, y:0, px:-999, py:-999}, cur = {x:0, y:0};
+const drag = {on:false, last:0, angle:0, vel:0};
+addEventListener('pointermove', e => {
+  mouse.px = e.clientX; mouse.py = e.clientY;
+  if (e.pointerType === 'mouse') {
+    mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5;
+    gsap.set('#dot', {x:e.clientX, y:e.clientY});
+    gsap.to('#trail', {x:e.clientX, y:e.clientY, duration:.25});
+    $('#trail').classList.toggle('big', !!e.target.closest('a,button'));
+  }
+  if (drag.on) {
+    drag.vel = (e.clientX - drag.last) * .01;
+    drag.angle += drag.vel; drag.last = e.clientX;
+  }
+});
+addEventListener('pointerdown', e => {
+  if (e.target.closest('a,button,.callout,figure')) return;
+  if (Math.abs(e.clientX - screenCan.x) < screenCan.r) { drag.on = true; drag.last = e.clientX; }
+});
+const release = () => drag.on = false;
+addEventListener('pointerup', release);
+addEventListener('pointercancel', release);
+
+const magnet = $('#magnet');
+magnet.addEventListener('pointermove', e => {
+  if (reduce) return;
+  const r = magnet.getBoundingClientRect();
+  gsap.to(magnet, {x:(e.clientX - r.left - r.width/2) * .25, y:(e.clientY - r.top - r.height/2) * .4, duration:.3});
+});
+magnet.addEventListener('pointerleave', () => gsap.to(magnet, {x:0, y:0, duration:.5}));
+
+/* ---------- Flavour switching ---------- */
+const fx = {spin:0, blur:0, pull:0, drop:reduce ? 0 : 1};
+let busy = false, active = 0;
+function theme(f, duration) {
+  gsap.to(document.documentElement, {'--in':f.bg[0], '--mid':f.bg[1], '--out':f.bg[2], '--text':f.text, duration, ease:'power2.inOut'});
+}
+function swap(i) {
+  wrap.map = labels[i];
+  items.forEach(it => { it.g.clear(); it.g.add(make(FLAVOURS[i].kinds[it.i % 2])); });
+}
+$$('.card').forEach(card => card.addEventListener('click', () => {
+  const i = +card.dataset.f;
+  if (busy || i === active) return;
+  busy = true; active = i;
+  $$('.card').forEach(c => c.classList.toggle('active', c === card));
+  theme(FLAVOURS[i], 1.5);
+  if (reduce) { swap(i); busy = false; return; }
+
+  const tl = gsap.timeline({onComplete:() => { fx.spin = 0; busy = false; }});
+  tl.to(fx, {spin:Math.PI*2, blur:15, duration:.6, ease:'power2.in'}, 0)
+    .call(() => { wrap.map = labels[i]; }, null, .6)
+    .to(fx, {spin:Math.PI*4, blur:0, duration:1.5, ease:'back.out(0.7)'}, .6)
+    .to(fx, {pull:1, duration:.5, ease:'power2.in'}, 0)
+    .call(() => {
+      swap(i);
+      items.forEach(it => { it.bx = rand(-100,100); it.by = rand(-100,100); });
+    }, null, .5)
+    .to(fx, {pull:0, duration:.9, ease:'back.out(1.5)'}, .8);
+  $('#wipe').style.background = FLAVOURS[i].bg[0];
+  gsap.fromTo('#wipe', {clipPath:'circle(0% at 50% 50%)', opacity:.75}, {clipPath:'circle(90% at 50% 50%)', opacity:0, duration:1.3, ease:'power2.out'});
+}));
+
+/* ---------- Scroll layout ---------- */
+const screenCan = {x:innerWidth/2, y:innerHeight/2, r:120};
+const paths = $$('#lines path'), callouts = $$('.callout');
+paths.forEach(p => p.setAttribute('pathLength', '1'));
+gsap.registerPlugin(ScrollTrigger);
+gsap.fromTo(paths, {strokeDasharray:1, strokeDashoffset:1}, {strokeDashoffset:0, stagger:.1,
+  scrollTrigger:{trigger:'#energy', start:'top 60%', end:'top top', scrub:true}});
+gsap.from(callouts, {x:-60, opacity:0, stagger:.12, scrollTrigger:{trigger:'#energy', start:'top 45%'}});
+gsap.from('.show figure', {y:80, opacity:0, stagger:.15, scrollTrigger:{trigger:'#flavours', start:'top 60%'}});
+
+const clamp = v => Math.min(1, Math.max(0, v));
+function layout() {
+  const h = innerHeight, mobile = innerWidth < 900;
+  const toSide = clamp(1 - $('#energy').getBoundingClientRect().top / h);
+  const away = clamp(1 - $('#flavours').getBoundingClientRect().top / h);
+  const px = H / 6.1;   // can height is about 6.1 units
+  const heroScale = px * (mobile ? .36 : .68);
+  const sideScale = px * (mobile ? .3 : .68);
+  const scale = THREE.MathUtils.lerp(heroScale, sideScale, toSide) * (1 - away);
+  holder.visible = away < .98;
+  holder.scale.setScalar(Math.max(.001, scale));
+  holder.position.x = mobile ? 0 : toSide * W * .17;
+  holder.position.y = mobile ? THREE.MathUtils.lerp(-H * .04, H * .22, toSide) : 0;
+
+  screenCan.x = innerWidth/2 + holder.position.x / unit;
+  screenCan.y = h/2 - holder.position.y / unit;
+  screenCan.r = 1.5 * scale / unit;
+
+  $('#floor').style.opacity = 1 - away;
+  $('#halo').style.opacity = .65 * (1 - away);
+  $('#halo').style.transform = $('#floor').style.transform = `translateX(${holder.position.x / unit}px)`;
+
+  const show = toSide > .4 && away < .15;
+  $('#lines').style.opacity = show ? 1 : 0;
+  callouts.forEach((c, i) => {
+    const r = c.getBoundingClientRect();
+    const x1 = r.right, y1 = r.top + r.height/2;
+    const x2 = screenCan.x - screenCan.r * .8, y2 = screenCan.y + (i - 1.5) * screenCan.r * .9;
+    paths[i].setAttribute('d', `M${x1} ${y1}H${x1 + 40}L${x2} ${y2}`);
+  });
+  return {fade:1 - away, side:toSide};
+}
+
+/* ---------- Render loop ---------- */
+const clock = new THREE.Clock();
+let t = 0;
+function at(left, top) {
+  return [(left/100 - .5) * W, (.5 - top/100) * H];
+}
+function frame() {
+  const dt = Math.min(clock.getDelta(), .05);
+  t += dt;
+  const k = dt * 60, motion = reduce ? 0 : 1;
+  const lerp = a => 1 - Math.pow(1 - a, k);
+  cur.x += (mouse.x - cur.x) * lerp(.05);
+  cur.y += (mouse.y - cur.y) * lerp(.05);
+  const {fade, side} = layout();
+  const sizeFit = Math.min(1, innerWidth / 1300 + .25);
+
+  tilt.position.y = (Math.sin(t * Math.PI * 2 / 6) * 20 * unit * motion + fx.drop * H) / holder.scale.y;
+  tilt.rotation.z = -THREE.MathUtils.degToRad(25) * (1 - side * .6);
+  tilt.rotation.x = cur.y * THREE.MathUtils.degToRad(20);
+  if (!drag.on) { drag.angle += drag.vel; drag.vel *= Math.pow(.94, k); }
+  can.rotation.y = drag.angle + cur.x * THREE.MathUtils.degToRad(40) + fx.spin + fx.drop * 12 +
+    Math.sin(t * .4) * .45 * motion + side * 1.6;
+  $('#gl').style.filter = fx.blur > .1 ? `blur(${fx.blur}px)` : 'none';
+
+  ribbons.forEach((r, n) => {
+    r.rotation.y = t * (.5 + n * .12) * motion;
+    r.rotation.z = Math.sin(t * .6 + n * 2) * .12 * motion;
+  });
+
+  items.forEach(it => {
+    let [x, y] = at(it.left, it.top);
+    const par = it.front ? 60 : -30;
+    x += (cur.x * par + it.bx) * unit * motion;
+    y -= (cur.y * par + it.by) * unit * motion;
+    const sx = innerWidth/2 + x / unit + it.rx, sy = innerHeight/2 - y / unit + it.ry;
+    const dx = sx - mouse.px, dy = sy - mouse.py, d = Math.hypot(dx, dy) || 1;
+    const force = d < 400 ? (400 - d) / 400 : 0;
+    it.rx += ((dx / d) * force * 80 * motion - it.rx) * lerp(.1);
+    it.ry += ((dy / d) * force * 80 * motion - it.ry) * lerp(.1);
+    it.angle += .004 * (1 + force * 5) * k * motion;
+    const phase = (t + it.i * .7) * Math.PI * 2 / DUR[it.i];
+    x += it.rx * unit;
+    y -= (it.ry + Math.sin(phase) * 15 * motion) * unit;
+    it.g.position.set(x * (1 - fx.pull), y * (1 - fx.pull), it.front ? 0 : -2.5);
+    it.g.rotation.z = it.angle + Math.cos(phase) * .105 * motion;
+    it.g.rotation.y = it.angle * .6;
+    const depth = it.front ? 1 : (20 + 2.5) / 20 * .85;
+    const s = it.size * unit * .72 * sizeFit * depth * (1 - .9 * fx.pull) * fade * (1 - side);
+    it.g.scale.setScalar(Math.max(.001, s));
+    it.g.visible = fx.pull < .98 && s > .02;
+  });
+
+  leaves.forEach((l, i) => {
+    const phase = (t + i * 1.2) * Math.PI * 2 / (10 + i * 2) * motion;
+    const [x, y] = at(l.left, l.top);
+    const depth = (20 + 5) / 20;
+    l.m.position.set(
+      (x + (Math.cos(phase * .5) * 15 - cur.x * 15) * unit) * depth,
+      (y - (Math.sin(phase) * 20 - cur.y * 15) * unit) * depth, -5);
+    l.m.scale.setScalar(l.size * unit * depth);
+    l.m.rotation.z = l.r + Math.sin(phase * .3) * .26;
+  });
+
+  embers.forEach(e => {
+    e.position.y += e.userData.v * dt * motion;
+    if (e.position.y > H/2 + 1) e.position.y = -H/2 - 1;
+  });
+  for (let i = bubbles.length - 1; i >= 0; i--) {
+    const b = bubbles[i];
+    b.age += dt;
+    const p = b.age / b.life;
+    if (p >= 1) { scene.remove(b.s); b.s.material.dispose(); bubbles.splice(i, 1); continue; }
+    b.s.position.set(b.x + p * 30 * unit, -H/2 + p * H * 1.1, -1);
+    b.s.material.rotation = p * Math.PI * 2;
+    b.s.material.opacity = b.op * Math.min(1, p * 10, (1 - p) * 10) * motion;
+  }
+
+  $('#word').style.transform = `translate(calc(-50% + ${cur.x * -40}px), calc(-50% + ${cur.y * -25}px))`;
+  renderer.render(scene, camera);
+}
+const run = () => renderer.setAnimationLoop(document.hidden ? null : frame);
+document.addEventListener('visibilitychange', () => { clock.getDelta(); run(); });
+
+/* ---------- Loader and entrance ---------- */
+clearTimeout(window.failTimer);
+document.body.classList.remove('no3d');
+run();
+const load = {p:0};
+gsap.timeline()
+  .to(load, {p:100, duration:reduce ? .2 : 1.4, ease:'power1.inOut', onUpdate:() => {
+    $('#ring').style.setProperty('--p', load.p);
+    $('#ring span').textContent = Math.round(load.p);
+  }})
+  .to('#ring', {opacity:0, duration:.25})
+  .to('.curtain.l', {xPercent:-100, duration:.8, ease:'power3.inOut'}, 'open')
+  .to('.curtain.r', {xPercent:100, duration:.8, ease:'power3.inOut'}, 'open')
+  .set('#loader', {display:'none'})
+  .to('#gl', {opacity:1, duration:1.5, ease:'power1.out'}, 'open+=.3')
+  .to(fx, {drop:0, duration:1.1, ease:'power3.in'}, 'open+=.3')
+  .call(() => {
+    if (reduce) return;
+    gsap.fromTo('#shock', {scale:.5, opacity:.9}, {scale:9, opacity:0, duration:1, ease:'power2.out'});
+    gsap.fromTo(camera.position, {x:.18}, {x:0, duration:.5, ease:'elastic.out(1,0.2)'});
+  });
+</script>
+</body>
+</html>
